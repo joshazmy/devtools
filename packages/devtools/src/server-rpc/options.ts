@@ -40,9 +40,13 @@ export function setupOptionsRPC({ nuxt }: NuxtDevtoolsServerContext) {
 
   async function clearOptions() {
     options = undefined
-    await clearLocalOptions({
+    hasReadOnce.clear()
+    // Each tab is persisted in its own file (see `read`), so remove them all.
+    const tabs = Object.keys(createDefaultTabOptions()) as (keyof NuxtDevToolsOptions)[]
+    await Promise.all(tabs.map(tab => clearLocalOptions({
       root: nuxt.options.rootDir,
-    })
+      key: tab !== 'ui' && tab,
+    })))
   }
 
   return {
