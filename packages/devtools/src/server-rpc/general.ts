@@ -135,11 +135,17 @@ export function setupGeneralRPC({
             : key
           const envValue = _getEnv(subKey)
           if (_isObject(obj[key])) {
+            // Always copy nested objects: `obj` starts as a shallow copy of
+            // `nuxt.options.runtimeConfig`, so recursing into the original
+            // nested objects would write env values back into Nuxt's options.
             if (_isObject(envValue)) {
               obj[key] = {
                 ...obj[key],
                 ...(envValue as any),
               }
+            }
+            else if (obj[key]) {
+              obj[key] = { ...obj[key] }
             }
 
             _applyEnv(obj[key], subKey)
